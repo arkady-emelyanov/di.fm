@@ -83,6 +83,15 @@ impl ksni::Tray for Sni {
         items.push(self.item("Quit", true, TrayAction::Quit));
         items
     }
+
+    fn watcher_online(&self) {
+        log::info!("tray host is up");
+    }
+
+    fn watcher_offline(&self, reason: ksni::OfflineReason) -> bool {
+        log::warn!("no tray host, waiting for one: {reason:?}");
+        true
+    }
 }
 
 pub struct Tray {
@@ -100,7 +109,9 @@ impl Tray {
             })
             .collect::<Result<_>>()?;
         let sni = Sni { proxy, state: TrayState::default(), icons };
-        let handle = sni.spawn().context("registering StatusNotifierItem (is a tray host running?)")?;
+        // At login we can start before the desktop's tray host; ksni then registers the icon
+        // when the host appears, however long that takes.
+        let handle = sni.assume_sni_available(true).spawn().context("registering StatusNotifierItem")?;
         Ok(Self { handle, state: TrayState::default() })
     }
 

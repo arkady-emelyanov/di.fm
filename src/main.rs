@@ -34,8 +34,8 @@ const ART_SIZE: u32 = 280;
 /// dismissed it; don't reopen.
 const REOPEN_GUARD: Duration = Duration::from_millis(300);
 
-/// Total time to keep retrying when the desktop's tray isn't up yet (at login we can start
-/// before it).
+/// Total time to keep retrying when creating the tray icon fails (at login we can start before
+/// the desktop is ready). On Linux a missing tray host isn't a failure: ksni waits for it.
 const TRAY_RETRY_FOR: Duration = Duration::from_secs(10);
 
 /// Waits between tray attempts: 250 ms, doubling, until `TRAY_RETRY_FOR` has been spent
